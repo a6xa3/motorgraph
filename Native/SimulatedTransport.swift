@@ -46,6 +46,7 @@ final class SimulatedTransport {
             // Give the UI and cancellation a scheduling point. These are elapsed
             // times on this Mac, not an estimate of vehicle or Bluetooth latency.
             try await Task.sleep(for: .milliseconds(5))
+            try Task.checkCancellation()
             guard connected else { throw Issue.disconnected }
             let response = reply(command) + "\r>"
             let received = HostInstant.now()

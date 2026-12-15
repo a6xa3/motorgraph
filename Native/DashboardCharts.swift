@@ -364,7 +364,7 @@ struct DashboardCharts: View {
             controls
             if profile != .thermostat { cylinderPanel }
             if (!afmOnly || !channels.isEmpty) && (!cursor.tableOnly || channels.isEmpty) {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 290), spacing: 12)], alignment: .leading, spacing: 12) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 290), spacing: 12, alignment: .top)], alignment: .leading, spacing: 12) {
                     ForEach(shown) { channel in card(channel) }
                 }
             }

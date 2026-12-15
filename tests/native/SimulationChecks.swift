@@ -154,6 +154,20 @@ private struct SimulationChecks {
                         "Wrong \(profile.rawValue) rotation: \(ids)")
         }
 
+        // Stop while a finished reply waits for the busy main thread. It is a cancellation, not a read error.
+        let stopped = SimulatedTransport()
+        try await stopped.connect()
+        var asked = false
+        let late = Task { asked = true; return try await stopped.ask("010C") }
+        while !asked { await Task.yield() }
+        usleep(50_000)
+        late.cancel()
+        stopped.close()
+        do {
+            _ = try await late.value
+            throw Failure("A stopped request returned a reply")
+        } catch is CancellationError {}
+
         // The timer is checked between requests. A long polling interval must
         // neither delay shutdown nor inject a timeout packet or an unfinished RAW line.
         let timed = LiveSession()
