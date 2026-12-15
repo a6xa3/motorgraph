@@ -45,7 +45,7 @@ cp -X "$native_dir/Info.plist" "$contents/Info.plist"
 /usr/bin/plutil -lint "$contents/Info.plist"
 printf '%s\n' "$project_dir/logs" > "$resources/DefaultLogsPath.txt"
 cp -X "$native_dir/Artwork/AppIcon.icns" "$resources/AppIcon.icns"
-cp -X "$native_dir/dtc.tsv" "$project_dir/THIRD_PARTY.md" "$resources/"
+cp -X "$native_dir/dtc.tsv" "$project_dir/LICENSE" "$project_dir/THIRD_PARTY.md" "$resources/"
 export CLANG_MODULE_CACHE_PATH="$scratch/modules"
 xcrun --sdk macosx swiftc -O -parse-as-library -module-name Motorgraph \
     -sdk "$sdk" -target "$arch-apple-macosx14.0" -module-cache-path "$scratch/modules" \
