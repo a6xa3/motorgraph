@@ -242,7 +242,7 @@ struct DiagnosticSession {
                 }
             }
         } catch {
-            report["interrupted"] = error.localizedDescription
+            report["interrupted"] = error is CancellationError ? "Операция остановлена." : error.localizedDescription
             try save()
             throw error
         }
@@ -332,6 +332,8 @@ struct DiagnosticSession {
                     result.requestAddress = "7DF"
                     reply = try await response09(command, pid: pid)
                 }
+            } catch is CancellationError {
+                throw CancellationError()
             } catch {
                 result.errors[command] = error.localizedDescription
                 try onSample(command, result)
@@ -419,6 +421,7 @@ struct DiagnosticSession {
                          unit: String = "", convert: (ArraySlice<UInt8>) throws -> T) async throws -> T? {
                 let response: [String]
                 do { response = try await self.response(to: command, address: ecu) }
+                catch is CancellationError { throw CancellationError() }
                 catch {
                     try csv.write([sampleTime(), ecu, command, name, "", unit, error.localizedDescription])
                     throw error

@@ -76,6 +76,24 @@ private enum DiagnosticChecks {
         let stopped = try json(pending, "check_engine.json")
         try check(history.last == "03" && stopped["interrupted"] != nil && stopped["stored"] == nil
                   && stopped["mil"] as? Bool == true, "Неполный ответ принят за результат или потеряна часть отчёта")
+
+        // The owner's stop is not a failure of the car. A timeout is.
+        for (name, error) in [("stop", CancellationError() as Error), ("silence", OBDIssue("timeout"))] {
+            for action in [OBDDiagnosticAction.checkEngine, .modules(vehicle: .audiQ3)] {
+                do {
+                    _ = try await OBDDiagnostics.run(action, in: base.appendingPathComponent(name)) { command in
+                        if command == "03" { throw error }
+                        return try await ecu.ask(command)
+                    }
+                    throw FailedCheck("Опрос продолжился: " + name)
+                } catch let thrown where type(of: thrown) == type(of: error) {}
+            }
+            let reason = try json(base.appendingPathComponent(name), "check_engine.json")["interrupted"] as? String
+            try check(reason == (name == "stop" ? "Операция остановлена." : "timeout"), "Причина остановки: \(reason ?? "нет")")
+            let rows = try String(contentsOf: base.appendingPathComponent(name + "/modules.csv"), encoding: .utf8)
+                .split(whereSeparator: \.isNewline).filter { $0.contains(",03,") }
+            try check(rows.count == (name == "stop" ? 0 : 1), "Строки запроса 03 в modules.csv: \(rows)")
+        }
         ecu.close()
     }
 
@@ -269,6 +287,9 @@ private enum DiagnosticChecks {
             case "unsupported":
                 try check(history == ["0900", "0906"] && last.errors["0904"] != nil && last.cvns.count == 2,
                           "Запрошен необъявленный параметр")
+            case "cancelled":
+                try check(history == fallback && updates.count == 2 && last.calids.count == 2 && last.errors.isEmpty,
+                          "Остановка записана как ошибка ЭБУ: \(last.errors)")
             case "writer":
                 try check(history == Array(fallback.dropLast()) && last.calids.count == 2, "Опрос продолжился без записи")
             default:

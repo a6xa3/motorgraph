@@ -34,9 +34,9 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>ru</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.12.1</string>
+    <string>0.12.2</string>
     <key>CFBundleVersion</key>
-    <string>18</string>
+    <string>19</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>Моторограф ищет сканеры Bluetooth и читает показания двигателя через выбранный вами адаптер OBD-II.</string>
     <key>LSMinimumSystemVersion</key>
